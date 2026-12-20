@@ -1,0 +1,120 @@
+"""GridPilot deterministic core engine (Phases 1–4)."""
+
+from .advisory import (
+    AdvisoryBrief,
+    PrioritizedAction,
+    ProvenanceMode,
+    SUPPORTED_LOCALES,
+    SupportedLocale,
+    build_offline_template,
+    generate_advisory_brief,
+)
+from .anomaly_detector import (
+    AnomalyDetectionResult,
+    AnomalyFinding,
+    RupeeImpactRange,
+    detect_anomalies,
+)
+from .evidence_pack import (
+    EvidencePack,
+    VerificationResult,
+    build_evidence_pack,
+    normalize_unicode_digits,
+    verify_advisory_numbers,
+)
+from .meter_ingestion import (
+    IngestionIssue,
+    MeterIngestionError,
+    MeterIngestionResult,
+    MeterReading,
+    PII_COLUMN_NAMES,
+    parse_meter_csv,
+    parse_meter_csv_file,
+)
+from .provenance import (
+    ProvenanceLedger,
+    ProvenanceMeta,
+    ProvenanceTag,
+    ProvenancedValue,
+    compute_input_hash,
+)
+from .report_export import render_html_report, render_markdown_report
+from .schemas import TariffSchedule, TariffSlab, TodWindow, load_tariff_schedule
+from .slab_calculator import BillCalculationResult, SlabLineItem, calculate_progressive_bill
+from .solar_roi import (
+    BatteryConfig,
+    EstimateRange,
+    GhsRwaSubsidyRule,
+    ResidentialSubsidyTier,
+    ScenarioOutcome,
+    SolarRoiRequest,
+    SolarRoiResult,
+    SolarSubsidyPolicy,
+    compute_subsidy_amount,
+    evaluate_solar_roi,
+    load_subsidy_policy,
+)
+from .storage import DEFAULT_DB_PATH, GridPilotStore
+from .tod_optimizer import (
+    FlexibleLoad,
+    LoadScheduleAllocation,
+    TodOptimizationResult,
+    optimize_tod_schedule,
+)
+
+__all__ = [
+    "AdvisoryBrief",
+    "AnomalyDetectionResult",
+    "AnomalyFinding",
+    "BatteryConfig",
+    "BillCalculationResult",
+    "DEFAULT_DB_PATH",
+    "EstimateRange",
+    "EvidencePack",
+    "FlexibleLoad",
+    "GhsRwaSubsidyRule",
+    "GridPilotStore",
+    "IngestionIssue",
+    "LoadScheduleAllocation",
+    "MeterIngestionError",
+    "MeterIngestionResult",
+    "MeterReading",
+    "PII_COLUMN_NAMES",
+    "PrioritizedAction",
+    "ProvenanceLedger",
+    "ProvenanceMeta",
+    "ProvenanceMode",
+    "ProvenanceTag",
+    "ProvenancedValue",
+    "ResidentialSubsidyTier",
+    "RupeeImpactRange",
+    "SUPPORTED_LOCALES",
+    "ScenarioOutcome",
+    "SlabLineItem",
+    "SolarRoiRequest",
+    "SolarRoiResult",
+    "SolarSubsidyPolicy",
+    "SupportedLocale",
+    "TariffSchedule",
+    "TariffSlab",
+    "TodOptimizationResult",
+    "TodWindow",
+    "VerificationResult",
+    "build_evidence_pack",
+    "build_offline_template",
+    "calculate_progressive_bill",
+    "compute_input_hash",
+    "compute_subsidy_amount",
+    "detect_anomalies",
+    "evaluate_solar_roi",
+    "generate_advisory_brief",
+    "load_subsidy_policy",
+    "load_tariff_schedule",
+    "normalize_unicode_digits",
+    "optimize_tod_schedule",
+    "parse_meter_csv",
+    "parse_meter_csv_file",
+    "render_html_report",
+    "render_markdown_report",
+    "verify_advisory_numbers",
+]

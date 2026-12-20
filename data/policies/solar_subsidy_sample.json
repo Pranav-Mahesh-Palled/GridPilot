@@ -1,0 +1,24 @@
+{
+  "policyId": "pm-surya-ghar-sample-2027",
+  "version": "1.0.0",
+  "isPlaceholderSample": true,
+  "schemeName": "PM Surya Ghar: Muft Bijli Yojana (Reference Sample Policy Pack)",
+  "effectiveUntil": "2027-03-31",
+  "applicationStatus": "paused_subject_to_portal_slots",
+  "sourceUrl": "https://pmsuryaghar.gov.in/",
+  "policyRiskNote": "Subsidy disbursal and portal slots are subject to active government window availability and scheme expiry on 2027-03-31. Always evaluate unsubsidized payback alongside subsidized payback.",
+  "residential": {
+    "tier1MaxKw": 2.0,
+    "tier1RatePerKw": 30000.0,
+    "tier2MaxKw": 3.0,
+    "tier2RatePerKw": 18000.0,
+    "maxCapInr": 78000.0
+  },
+  "ghsRwa": {
+    "ratePerKw": 18000.0,
+    "maxTotalKw": 500.0,
+    "maxKwPerHouse": 3.0
+  },
+  "specialStateUpliftPercent": 10.0,
+  "currency": "INR"
+}

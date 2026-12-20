@@ -1,0 +1,51 @@
+{
+  "packId": "sample-residential-placeholder-v1",
+  "version": "1.0.0",
+  "isPlaceholderSample": true,
+  "region": "SAMPLE_REGION",
+  "utility": "Placeholder Sample DISCOM (NOT a real utility tariff)",
+  "category": "residential",
+  "currency": "INR",
+  "effectiveFrom": "2026-01-01",
+  "effectiveTo": null,
+  "sourceUrl": "https://example.invalid/gridpilot/placeholder-residential-tariff",
+  "notes": "Synthetic placeholder values strictly for deterministic unit testing and UI prototyping. Do NOT use for real billing.",
+  "billingPeriodDays": 30,
+  "fixedChargePerKw": 100.0,
+  "fuelAdjustmentRatePerKwh": 0.5,
+  "taxRatePercent": 5.0,
+  "slabs": [
+    {
+      "lowerKwh": 0.0,
+      "upperKwh": 100.0,
+      "ratePerKwh": 3.0
+    },
+    {
+      "lowerKwh": 100.0,
+      "upperKwh": 300.0,
+      "ratePerKwh": 5.0
+    },
+    {
+      "lowerKwh": 300.0,
+      "upperKwh": null,
+      "ratePerKwh": 8.0
+    }
+  ],
+  "todWindows": [
+    {
+      "name": "off_peak_night",
+      "hours": [0, 1, 2, 3, 4, 5],
+      "multiplier": 0.8
+    },
+    {
+      "name": "normal",
+      "hours": [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 22, 23],
+      "multiplier": 1.0
+    },
+    {
+      "name": "peak_evening",
+      "hours": [18, 19, 20, 21],
+      "multiplier": 1.25
+    }
+  ]
+}
