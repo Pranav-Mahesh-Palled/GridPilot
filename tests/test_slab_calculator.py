@@ -67,3 +67,36 @@ def test_zero_and_negative_bounds(residential_schedule):
 
     with pytest.raises(ValueError):
         calculate_progressive_bill(residential_schedule, consumption_kwh=10.0, sanctioned_load_kw=-1.0)
+
+
+def test_kerc_hescom_lt1_and_lt3a_exact_math_and_surcharge_overrides():
+    lt1 = load_tariff_schedule(TARIFF_DIR / "kerc_hescom_lt1_domestic_fy2627.json")
+    # 200 kWh, 2 kW: energy=1160, fixed=300, subtotal=1460, tax 9%=131.40, total=1591.40
+    res_lt1 = calculate_progressive_bill(lt1, consumption_kwh=200.0, sanctioned_load_kw=2.0)
+    assert res_lt1.is_placeholder_sample is False
+    assert res_lt1.energy_charge == pytest.approx(1160.0)
+    assert res_lt1.fixed_charge == pytest.approx(300.0)
+    assert res_lt1.tax_amount == pytest.approx(131.40)
+    assert res_lt1.total_bill == pytest.approx(1591.40)
+    assert res_lt1.fppca_charge == pytest.approx(0.0)
+    assert res_lt1.true_up_charge == pytest.approx(0.0)
+    assert res_lt1.power_factor_threshold == pytest.approx(0.85)
+    assert res_lt1.provenance.entries["tariff_schedule_rate"].provenance.tag is ProvenanceTag.VERIFIED
+
+    # Override FPPCA & true-up: strictly per consumed kWh (not scaled by ToD)
+    lt3a = load_tariff_schedule(TARIFF_DIR / "kerc_hescom_lt3a_commercial_fy2627.json")
+    res_lt3a = calculate_progressive_bill(
+        lt3a,
+        consumption_kwh=100.0,
+        sanctioned_load_kw=3.0,
+        fppca_per_kwh=0.25,
+        true_up_per_kwh=0.10,
+    )
+    assert res_lt3a.energy_charge == pytest.approx(680.0)
+    assert res_lt3a.fixed_charge == pytest.approx(645.0)
+    assert res_lt3a.fppca_charge == pytest.approx(25.0)
+    assert res_lt3a.true_up_charge == pytest.approx(10.0)
+    assert res_lt3a.tax_amount == pytest.approx(0.0)
+    assert res_lt3a.total_bill == pytest.approx(1360.0)
+    assert res_lt3a.provenance.entries["fppca_rate"].provenance.tag is ProvenanceTag.USER_INPUT
+    assert res_lt3a.provenance.entries["true_up_rate"].provenance.tag is ProvenanceTag.USER_INPUT

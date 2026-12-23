@@ -38,6 +38,11 @@ class BillCalculationResult(BaseModel):
     energy_charge: float = Field(..., ge=0.0)
     fixed_charge: float = Field(..., ge=0.0)
     fuel_adjustment_charge: float = Field(..., ge=0.0)
+    fppca_charge: float = Field(default=0.0, ge=0.0)
+    true_up_charge: float = Field(default=0.0, ge=0.0)
+    power_factor_threshold: float = Field(default=0.90, gt=0.0, le=1.0)
+    tariff_notes: str | None = None
+    subsidy_program_note: str | None = None
     subtotal_before_tax: float = Field(..., ge=0.0)
     tax_amount: float = Field(..., ge=0.0)
     total_bill: float = Field(..., ge=0.0)
@@ -62,15 +67,25 @@ def calculate_progressive_bill(
     schedule: TariffSchedule,
     consumption_kwh: float,
     sanctioned_load_kw: float = 0.0,
+    *,
+    fppca_per_kwh: float | None = None,
+    true_up_per_kwh: float | None = None,
 ) -> BillCalculationResult:
     """Compute a progressive tiered electricity bill with strict provenance tracking.
 
-    Raises ValueError if consumption_kwh or sanctioned_load_kw is negative.
+    Raises ValueError if consumption_kwh, sanctioned_load_kw, or surcharges are negative.
     """
     if consumption_kwh < 0.0:
         raise ValueError(f"consumption_kwh must be non-negative, got {consumption_kwh}")
     if sanctioned_load_kw < 0.0:
         raise ValueError(f"sanctioned_load_kw must be non-negative, got {sanctioned_load_kw}")
+
+    fppca_rate = schedule.fppca_per_kwh if fppca_per_kwh is None else float(fppca_per_kwh)
+    true_up_rate = schedule.true_up_per_kwh if true_up_per_kwh is None else float(true_up_per_kwh)
+    if fppca_rate < 0.0:
+        raise ValueError(f"fppca_per_kwh must be non-negative, got {fppca_rate}")
+    if true_up_rate < 0.0:
+        raise ValueError(f"true_up_per_kwh must be non-negative, got {true_up_rate}")
 
     ordered = schedule.ordered_slabs()
     remaining = float(consumption_kwh)
@@ -102,7 +117,15 @@ def calculate_progressive_bill(
 
     fixed_charge_raw = sanctioned_load_kw * schedule.fixed_charge_per_kw
     fuel_charge_raw = consumption_kwh * schedule.fuel_adjustment_rate_per_kwh
-    subtotal_raw = energy_charge_raw + fixed_charge_raw + fuel_charge_raw
+    fppca_charge_raw = consumption_kwh * fppca_rate
+    true_up_charge_raw = consumption_kwh * true_up_rate
+    subtotal_raw = (
+        energy_charge_raw
+        + fixed_charge_raw
+        + fuel_charge_raw
+        + fppca_charge_raw
+        + true_up_charge_raw
+    )
     tax_raw = subtotal_raw * (schedule.tax_rate_percent / 100.0)
     total_raw = subtotal_raw + tax_raw
 
@@ -114,9 +137,14 @@ def calculate_progressive_bill(
         "pack_version": schedule.version,
         "consumption_kwh": consumption_kwh,
         "sanctioned_load_kw": sanctioned_load_kw,
+        "fppca_per_kwh": fppca_rate,
+        "true_up_per_kwh": true_up_rate,
     }
     placeholder = schedule.is_placeholder_sample
     src = f"tariff:{schedule.pack_id}@{schedule.version}"
+    rate_tag = ProvenanceTag.ESTIMATE if placeholder else ProvenanceTag.VERIFIED
+    fppca_tag = ProvenanceTag.USER_INPUT if fppca_per_kwh is not None else rate_tag
+    true_up_tag = ProvenanceTag.USER_INPUT if true_up_per_kwh is not None else rate_tag
 
     ledger = (
         ProvenanceLedger()
@@ -129,6 +157,17 @@ def calculate_progressive_bill(
                 source="user_consumption_input",
                 inputs={"consumption_kwh": consumption_kwh},
                 is_placeholder_sample=False,
+            ),
+        )
+        .with_entry(
+            "tariff_schedule_rate",
+            ProvenancedValue.wrap(
+                round(marginal_rate, ROUND_DIGITS),
+                tag=rate_tag,
+                unit=f"{schedule.currency}/kWh",
+                source=schedule.source_url,
+                inputs={"pack_id": schedule.pack_id, "pack_version": schedule.version},
+                is_placeholder_sample=placeholder,
             ),
         )
         .with_entry(
@@ -168,6 +207,28 @@ def calculate_progressive_bill(
             ),
         )
         .with_entry(
+            "fppca_rate",
+            ProvenancedValue.wrap(
+                round(fppca_rate, ROUND_DIGITS),
+                tag=fppca_tag,
+                unit=f"{schedule.currency}/kWh",
+                source="user_override" if fppca_per_kwh is not None else schedule.source_url,
+                inputs={"fppca_per_kwh": fppca_rate},
+                is_placeholder_sample=placeholder if fppca_per_kwh is None else False,
+            ),
+        )
+        .with_entry(
+            "true_up_rate",
+            ProvenancedValue.wrap(
+                round(true_up_rate, ROUND_DIGITS),
+                tag=true_up_tag,
+                unit=f"{schedule.currency}/kWh",
+                source="user_override" if true_up_per_kwh is not None else schedule.source_url,
+                inputs={"true_up_per_kwh": true_up_rate},
+                is_placeholder_sample=placeholder if true_up_per_kwh is None else False,
+            ),
+        )
+        .with_entry(
             "tax_amount",
             ProvenancedValue.wrap(
                 round(tax_raw, ROUND_DIGITS),
@@ -204,6 +265,11 @@ def calculate_progressive_bill(
         energy_charge=round(energy_charge_raw, ROUND_DIGITS),
         fixed_charge=round(fixed_charge_raw, ROUND_DIGITS),
         fuel_adjustment_charge=round(fuel_charge_raw, ROUND_DIGITS),
+        fppca_charge=round(fppca_charge_raw, ROUND_DIGITS),
+        true_up_charge=round(true_up_charge_raw, ROUND_DIGITS),
+        power_factor_threshold=schedule.power_factor_threshold,
+        tariff_notes=schedule.tariff_notes,
+        subsidy_program_note=schedule.subsidy_program_note,
         subtotal_before_tax=round(subtotal_raw, ROUND_DIGITS),
         tax_amount=round(tax_raw, ROUND_DIGITS),
         total_bill=round(total_raw, ROUND_DIGITS),

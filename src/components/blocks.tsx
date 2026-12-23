@@ -11,7 +11,7 @@ import { useGridPilot } from "./providers";
 import { WarningBanner } from "./warning-banner";
 
 export function BlockRenderer({ blocks }: { blocks: Block[] }) {
-  const { demo, loadingDemo, demoError, runLoadDemo } = useGridPilot();
+  const { demo, loadingDemo, demoError, runLoadDemo, activeTariffMeta } = useGridPilot();
 
   return (
     <div className="space-y-6">
@@ -21,9 +21,13 @@ export function BlockRenderer({ blocks }: { blocks: Block[] }) {
             return (
               <WarningBanner
                 key={block.id}
-                isPlaceholderSample={block.data.isPlaceholderSample}
+                isPlaceholderSample={activeTariffMeta.isPlaceholderSample}
                 policyStatus={block.data.policyStatus}
                 policyEffectiveUntil={block.data.policyEffectiveUntil}
+                sourceUrl={activeTariffMeta.sourceUrl}
+                effectiveFrom={activeTariffMeta.effectiveFrom}
+                effectiveTo={activeTariffMeta.effectiveTo}
+                packLabel={activeTariffMeta.name}
               />
             );
 

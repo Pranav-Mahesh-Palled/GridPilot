@@ -99,7 +99,10 @@ def detect_anomalies(
     *,
     schedule: TariffSchedule | None = None,
     base_rate_per_kwh: float = 6.0,
-    pf_threshold: float = 0.90,
+    pf_threshold: float | None = None,
+    pf_penalty_paise_per_unit_per_step: float | None = None,
+    pf_penalty_step: float | None = None,
+    pf_penalty_cap_paise_per_unit: float | None = None,
     overnight_drift_ratio: float = 1.5,
     peak_share_threshold: float = 0.30,
     step_change_ratio: float = 0.25,
@@ -107,8 +110,31 @@ def detect_anomalies(
     """Run deterministic anomaly checks on validated smart-meter readings."""
     if base_rate_per_kwh < 0.0:
         raise ValueError("base_rate_per_kwh must be non-negative")
-    if not (0.0 < pf_threshold <= 1.0):
+
+    eff_pf_threshold = (
+        pf_threshold
+        if pf_threshold is not None
+        else (schedule.power_factor_threshold if schedule is not None else 0.90)
+    )
+    if not (0.0 < eff_pf_threshold <= 1.0):
         raise ValueError("pf_threshold must be in (0, 1]")
+
+    eff_penalty_paise = (
+        pf_penalty_paise_per_unit_per_step
+        if pf_penalty_paise_per_unit_per_step is not None
+        else (schedule.power_factor_penalty_paise_per_unit_per_step if schedule is not None else 0.0)
+    )
+    eff_penalty_step = (
+        pf_penalty_step
+        if pf_penalty_step is not None
+        else (schedule.power_factor_penalty_step if schedule is not None else 0.01)
+    )
+    eff_penalty_cap = (
+        pf_penalty_cap_paise_per_unit
+        if pf_penalty_cap_paise_per_unit is not None
+        else (schedule.power_factor_penalty_cap_paise_per_unit if schedule is not None else None)
+    )
+    pf_threshold = eff_pf_threshold
 
     currency = schedule.currency if schedule is not None else "INR"
     is_placeholder = schedule.is_placeholder_sample if schedule is not None else False
@@ -230,10 +256,29 @@ def detect_anomalies(
         if low_count > 0:
             avg_low_pf = sum(p for p in pf_samples if p < pf_threshold) / low_count
             monthly_total_kwh = (total_kwh / max(1, days_covered)) * 30.0
-            # Illustrative kVAh penalty proxy: fractional apparent-power overhead
             low_fraction = low_count / len(pf_samples)
-            overhead_factor = max(0.0, (pf_threshold / max(avg_low_pf, 0.1)) - 1.0)
-            impact = monthly_total_kwh * low_fraction * overhead_factor * eff_rate
+            if eff_penalty_paise > 0.0:
+                pf_drop = max(0.0, pf_threshold - avg_low_pf)
+                steps = pf_drop / max(eff_penalty_step, 1e-6)
+                paise_per_unit = steps * eff_penalty_paise
+                if eff_penalty_cap is not None:
+                    paise_per_unit = min(paise_per_unit, eff_penalty_cap)
+                impact = monthly_total_kwh * low_fraction * (paise_per_unit / 100.0)
+                formula_id = "power_factor_step_penalty_v1"
+                expl = (
+                    f"{low_count} of {len(pf_samples)} intervals had PF below {pf_threshold:.2f} "
+                    f"(mean low PF {avg_low_pf:.3f}; estimated penalty {paise_per_unit:.1f} paise/kWh"
+                    f"{f', capped at {eff_penalty_cap:.0f} paise/kWh' if eff_penalty_cap is not None else ''})."
+                )
+            else:
+                # Illustrative kVAh penalty proxy: fractional apparent-power overhead
+                overhead_factor = max(0.0, (pf_threshold / max(avg_low_pf, 0.1)) - 1.0)
+                impact = monthly_total_kwh * low_fraction * overhead_factor * eff_rate
+                formula_id = "power_factor_threshold_v1"
+                expl = (
+                    f"{low_count} of {len(pf_samples)} intervals had PF below {pf_threshold:.2f} "
+                    f"(mean low PF {avg_low_pf:.3f})."
+                )
             sev = "high" if avg_low_pf < 0.85 else "medium"
             findings.append(
                 AnomalyFinding(
@@ -246,11 +291,8 @@ def detect_anomalies(
                     observed_value=round(avg_low_pf, ROUND_DIGITS),
                     unit="PF",
                     estimated_monthly_rupee_impact=_impact_band(impact, spread=0.25, currency=currency),
-                    formula_id="power_factor_threshold_v1",
-                    explanation=(
-                        f"{low_count} of {len(pf_samples)} intervals had PF below {pf_threshold:.2f} "
-                        f"(mean low PF {avg_low_pf:.3f})."
-                    ),
+                    formula_id=formula_id,
+                    explanation=expl,
                 )
             )
 

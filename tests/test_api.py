@@ -23,12 +23,34 @@ def test_health_tariffs_and_subsidy_policy(tmp_path):
     assert body["status"] == "ok"
     assert body["db_journal_mode"] == "wal"
     assert body["foreign_keys_enabled"] is True
-    assert body["tariff_count"] >= 2
+    assert body["tariff_count"] >= 4
 
     r_tariffs = client.get("/api/v1/tariffs")
     assert r_tariffs.status_code == 200
-    assert r_tariffs.json()["any_placeholder_sample"] is True
-    assert all(t["isPlaceholderSample"] is True for t in r_tariffs.json()["tariffs"])
+    tariffs = r_tariffs.json()["tariffs"]
+    placeholder_tariffs = [t for t in tariffs if t["isPlaceholderSample"] is True]
+    verified_tariffs = [t for t in tariffs if t["isPlaceholderSample"] is False]
+    assert len(placeholder_tariffs) == 2
+    assert len(verified_tariffs) == 2
+    assert {t["packId"] for t in verified_tariffs} == {
+        "kerc-hescom-lt1-fy2627",
+        "kerc-hescom-lt3a-fy2627",
+    }
+
+    # Verify meter analyze accepts tariff_id and applies pack PF threshold
+    with FIXTURE_CSV.open("rb") as fh:
+        r_meter = client.post(
+            "/api/v1/meter/analyze",
+            files={"file": ("sample.csv", fh, "text/csv")},
+            data={"tariff_id": "kerc-hescom-lt3a-fy2627", "timestamp_convention": "interval_end"},
+        )
+    assert r_meter.status_code == 200
+    assert r_meter.json()["isPlaceholderSample"] is False
+
+    # Verify demo load still uses placeholder packs
+    r_demo = client.post("/api/v1/demo/load")
+    assert r_demo.status_code == 200
+    assert r_demo.json()["isPlaceholderSample"] is True
 
     r_pol = client.get("/api/v1/policies/subsidy")
     assert r_pol.status_code == 200

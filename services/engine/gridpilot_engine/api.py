@@ -38,6 +38,8 @@ class BillComputeRequest(BaseModel):
     pack_id: str = Field(..., min_length=1)
     consumption_kwh: float = Field(..., ge=0.0)
     sanctioned_load_kw: float = Field(default=0.0, ge=0.0)
+    fppca_per_kwh: float | None = Field(default=None, ge=0.0)
+    true_up_per_kwh: float | None = Field(default=None, ge=0.0)
 
 
 class OptimizeScheduleRequest(BaseModel):
@@ -250,6 +252,8 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             sched,
             consumption_kwh=body.consumption_kwh,
             sanctioned_load_kw=body.sanctioned_load_kw,
+            fppca_per_kwh=body.fppca_per_kwh,
+            true_up_per_kwh=body.true_up_per_kwh,
         )
         run_id = f"bill-{uuid4().hex[:12]}"
         _get_store(request).save_analysis_run(
@@ -274,7 +278,8 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         file: UploadFile = File(...),
         timestamp_convention: Literal["interval_end", "interval_start"] = Form("interval_end"),
         pack_id: str | None = Form(None),
-        pf_threshold: float = Form(0.90),
+        tariff_id: str | None = Form(None),
+        pf_threshold: float | None = Form(None),
     ) -> dict[str, Any]:
         raw_bytes = await file.read(MAX_CSV_UPLOAD_BYTES + 1)
         if len(raw_bytes) > MAX_CSV_UPLOAD_BYTES:
@@ -301,8 +306,9 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
                 },
             ) from exc
 
-        sched: TariffSchedule | None = _get_tariff(request, pack_id) if pack_id else None
-        if not (0.0 < pf_threshold <= 1.0):
+        active_pack_id = tariff_id or pack_id
+        sched: TariffSchedule | None = _get_tariff(request, active_pack_id) if active_pack_id else None
+        if pf_threshold is not None and not (0.0 < pf_threshold <= 1.0):
             raise HTTPException(status_code=400, detail="pf_threshold must be in (0, 1]")
 
         anomalies = detect_anomalies(ingested.readings, schedule=sched, pf_threshold=pf_threshold)

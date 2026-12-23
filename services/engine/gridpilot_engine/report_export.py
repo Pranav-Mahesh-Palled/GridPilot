@@ -50,9 +50,22 @@ def render_markdown_report(
             f"- **Energy Charge:** `₹{b.energy_charge}` `[COMPUTED]`",
             f"- **Fixed Charge:** `₹{b.fixed_charge}` `[COMPUTED]`",
             f"- **Fuel Adjustment:** `₹{b.fuel_adjustment_charge}` `[COMPUTED]`",
+            *(
+                [f"- **FPPCA Charge:** `₹{b.fppca_charge}` `[COMPUTED]`"]
+                if b.fppca_charge > 0
+                else []
+            ),
+            *(
+                [f"- **True-Up Charge:** `₹{b.true_up_charge}` `[COMPUTED]`"]
+                if b.true_up_charge > 0
+                else []
+            ),
+            f"- **Power Factor Threshold:** `{b.power_factor_threshold}` lag `[{bill_src_tag}]`",
             f"- **Tax:** `₹{b.tax_amount}` `[COMPUTED]`",
             f"- **Total Bill:** `₹{b.total_bill}` `[COMPUTED]` *(tariff source: `{bill_src_tag}`)*",
             f"- **Marginal / Effective Rate:** `₹{b.marginal_rate_per_kwh}` / `₹{b.effective_rate_per_kwh}` per kWh `[COMPUTED]`",
+            *([f"- **Tariff Notes:** {b.tariff_notes}"] if b.tariff_notes else []),
+            *([f"- **Subsidy Program Note:** {b.subsidy_program_note}"] if b.subsidy_program_note else []),
             "",
             "| Slab Range (kWh) | Rate (₹/kWh) | Allocated (kWh) | Charge (₹) | Tag |",
             "| --- | ---: | ---: | ---: | --- |",
@@ -270,7 +283,11 @@ def render_html_report(
     <p>Billed: <strong>{b.billed_kwh} kWh</strong> <span class="tag user">USER_INPUT</span> ·
        Total Bill: <strong>₹{b.total_bill}</strong> <span class="tag computed">COMPUTED</span> ·
        Tariff: <span class="tag {'estimate' if bill_src_tag == 'ESTIMATE' else 'verified'}">{bill_src_tag}</span> ·
+       PF Threshold: <strong>{b.power_factor_threshold}</strong> lag ·
        Marginal/Effective: ₹{b.marginal_rate_per_kwh} / ₹{b.effective_rate_per_kwh} per kWh <span class="tag computed">COMPUTED</span></p>
+    {f'<p class="meta">FPPCA: ₹{b.fppca_charge} · True-Up: ₹{b.true_up_charge}</p>' if (b.fppca_charge > 0 or b.true_up_charge > 0) else ''}
+    {f'<div class="warn">{e(b.tariff_notes)}</div>' if b.tariff_notes else ''}
+    {f'<div class="warn">{e(b.subsidy_program_note)}</div>' if b.subsidy_program_note else ''}
     <table>
       <thead><tr><th>Slab (kWh)</th><th>Rate</th><th>Allocated kWh</th><th>Charge</th><th>Tag</th></tr></thead>
       <tbody>{slab_rows}</tbody>

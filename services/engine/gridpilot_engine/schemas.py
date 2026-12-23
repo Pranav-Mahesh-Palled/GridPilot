@@ -69,6 +69,24 @@ class TariffSchedule(BaseModel):
     fuel_adjustment_rate_per_kwh: float = Field(default=0.0, alias="fuelAdjustmentRatePerKwh", ge=0.0)
     tax_rate_percent: float = Field(default=0.0, alias="taxRatePercent", ge=0.0, le=100.0)
 
+    # Optional regulator-specific parameters (backward-compatible defaults)
+    power_factor_threshold: float = Field(default=0.90, alias="powerFactorThreshold", gt=0.0, le=1.0)
+    power_factor_penalty_paise_per_unit_per_step: float = Field(
+        default=0.0, alias="powerFactorPenaltyPaisePerUnitPerStep", ge=0.0
+    )
+    power_factor_penalty_step: float = Field(default=0.01, alias="powerFactorPenaltyStep", gt=0.0, le=0.5)
+    power_factor_penalty_cap_paise_per_unit: float | None = Field(
+        default=None, alias="powerFactorPenaltyCapPaisePerUnit", ge=0.0
+    )
+    optional_demand_fixed_charge_per_kw: float | None = Field(
+        default=None, alias="optionalDemandFixedChargePerKw", ge=0.0
+    )
+    fppca_per_kwh: float = Field(default=0.0, alias="fppcaPerKwh", ge=0.0)
+    true_up_per_kwh: float = Field(default=0.0, alias="trueUpPerKwh", ge=0.0)
+    tariff_notes: str | None = Field(default=None, alias="tariffNotes")
+    subsidy_program_note: str | None = Field(default=None, alias="subsidyProgramNote")
+    verification_meta: dict[str, str] | None = Field(default=None, alias="verificationMeta")
+
     slabs: tuple[TariffSlab, ...] = Field(..., min_length=1)
     tod_windows: tuple[TodWindow, ...] = Field(default=(), alias="todWindows")
 

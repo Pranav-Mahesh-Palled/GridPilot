@@ -6,9 +6,58 @@ import { DEFAULT_TARIFF_PACK_ID } from "@/lib/config";
 import type { DemoLoadPayload } from "@/lib/types";
 import { Sheet } from "./sheet";
 
+export interface TariffOptionMeta {
+  id: string;
+  name: string;
+  detail: string;
+  isPlaceholderSample: boolean;
+  pfThreshold: number;
+  effectiveFrom?: string;
+  effectiveTo?: string;
+  sourceUrl?: string;
+}
+
+const TARIFF_OPTIONS: TariffOptionMeta[] = [
+  {
+    id: "sample-residential-placeholder-v1",
+    name: "Sample Residential Slab (Demo)",
+    detail: "Progressive 3-slab fixture · isPlaceholderSample: true",
+    isPlaceholderSample: true,
+    pfThreshold: 0.9,
+  },
+  {
+    id: "sample-commercial-tod-placeholder-v1",
+    name: "Sample Commercial ToD (Demo)",
+    detail: "Time-of-Day multipliers fixture · isPlaceholderSample: true",
+    isPlaceholderSample: true,
+    pfThreshold: 0.9,
+  },
+  {
+    id: "kerc-hescom-lt1-fy2627",
+    name: "KERC / HESCOM LT-1 Domestic (FY 2026-27)",
+    detail: "₹150/kW fixed · ₹5.80/kWh flat · 9% duty · PF 0.85 lag",
+    isPlaceholderSample: false,
+    pfThreshold: 0.85,
+    effectiveFrom: "2026-04-01",
+    effectiveTo: "2027-03-31",
+    sourceUrl: "https://kerc.karnataka.gov.in/",
+  },
+  {
+    id: "kerc-hescom-lt3a-fy2627",
+    name: "KERC / HESCOM LT-3(a) Commercial (FY 2026-27)",
+    detail: "₹215/kW fixed (opt ₹235/kW) · ₹6.80/kWh flat · PF 0.85 lag",
+    isPlaceholderSample: false,
+    pfThreshold: 0.85,
+    effectiveFrom: "2026-04-01",
+    effectiveTo: "2027-03-31",
+    sourceUrl: "https://kerc.karnataka.gov.in/",
+  },
+];
+
 interface AppContextValue {
   demo: DemoLoadPayload | null;
   activeTariffId: string;
+  activeTariffMeta: TariffOptionMeta;
   setActiveTariffId: (id: string) => void;
   loadingDemo: boolean;
   demoError: string | null;
@@ -18,25 +67,15 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-const TARIFF_OPTIONS = [
-  {
-    id: "sample-residential-v1",
-    name: "Sample Residential Slab",
-    detail: "Progressive slab billing · isPlaceholderSample: true",
-  },
-  {
-    id: "sample-commercial-tod-v1",
-    name: "Sample Commercial ToD",
-    detail: "Time-of-Day multipliers · isPlaceholderSample: true",
-  },
-];
-
 export function Providers({ children }: { children: React.ReactNode }) {
   const [demo, setDemo] = useState<DemoLoadPayload | null>(null);
   const [activeTariffId, setActiveTariffId] = useState<string>(DEFAULT_TARIFF_PACK_ID);
   const [loadingDemo, setLoadingDemo] = useState(false);
   const [demoError, setDemoError] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+
+  const activeTariffMeta =
+    TARIFF_OPTIONS.find((t) => t.id === activeTariffId) ?? TARIFF_OPTIONS[0];
 
   const runLoadDemo = useCallback(async () => {
     setLoadingDemo(true);
@@ -59,6 +98,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       value={{
         demo,
         activeTariffId,
+        activeTariffMeta,
         setActiveTariffId,
         loadingDemo,
         demoError,
@@ -73,8 +113,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
         onClose={() => setSheetOpen(false)}
       >
         <p className="mb-4 text-xs text-zinc-600">
-          Select the active synthetic tariff pack for dashboard calculations. All packs carry{" "}
-          <code className="rounded bg-zinc-100 px-1 py-0.5 font-mono">isPlaceholderSample: true</code>.
+          Choose between synthetic demo fixtures (
+          <code className="rounded bg-zinc-100 px-1 py-0.5 font-mono">isPlaceholderSample: true</code>
+          ) and source-cited Karnataka KERC/HESCOM FY 2026-27 schedules.
         </p>
         <div className="space-y-2.5">
           {TARIFF_OPTIONS.map((opt) => {
@@ -95,11 +136,15 @@ export function Providers({ children }: { children: React.ReactNode }) {
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold text-zinc-900">{opt.name}</span>
-                  {active && (
-                    <span className="rounded bg-brand px-2 py-0.5 text-[10px] font-semibold uppercase text-white">
-                      Active
-                    </span>
-                  )}
+                  <span
+                    className={`rounded px-2 py-0.5 text-[10px] font-semibold uppercase ${
+                      opt.isPlaceholderSample
+                        ? "bg-orange-100 text-orange-800"
+                        : "bg-teal-100 text-teal-800"
+                    }`}
+                  >
+                    {opt.isPlaceholderSample ? "Demo" : "Verified"}
+                  </span>
                 </div>
                 <p className="mt-1 text-xs text-zinc-600">{opt.detail}</p>
                 <p className="mt-1 font-mono text-[11px] text-zinc-500">{opt.id}</p>

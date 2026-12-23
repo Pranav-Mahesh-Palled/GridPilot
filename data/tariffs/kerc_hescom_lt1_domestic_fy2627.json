@@ -1,0 +1,42 @@
+{
+  "packId": "kerc-hescom-lt1-fy2627",
+  "version": "1.0.0",
+  "isPlaceholderSample": false,
+  "region": "Karnataka",
+  "utility": "HESCOM (Hubli Electricity Supply Company Limited)",
+  "category": "residential",
+  "currency": "INR",
+  "effectiveFrom": "2026-04-01",
+  "effectiveTo": "2027-03-31",
+  "sourceUrl": "https://kerc.karnataka.gov.in/",
+  "notes": "KERC/HESCOM LT-1 Domestic FY 2026-27 baseline schedule. Variable FPPCA, annual true-up adjustments, and P&G surcharge (~35 paise/kWh) must be verified against the latest physical HESCOM bill.",
+  "billingPeriodDays": 30,
+  "fixedChargePerKw": 150.0,
+  "fuelAdjustmentRatePerKwh": 0.0,
+  "taxRatePercent": 9.0,
+  "powerFactorThreshold": 0.85,
+  "powerFactorPenaltyPaisePerUnitPerStep": 0.0,
+  "powerFactorPenaltyStep": 0.01,
+  "powerFactorPenaltyCapPaisePerUnit": null,
+  "optionalDemandFixedChargePerKw": null,
+  "fppcaPerKwh": 0.0,
+  "trueUpPerKwh": 0.0,
+  "tariffNotes": "Flat single-slab energy rate ₹5.80/kWh and fixed charge ₹150/kW/month with 9% electricity duty. Variable FPPCA and FY25 true-up adjustments default to ₹0.00/kWh — confirm exact monthly values and any P&G surcharge on your physical HESCOM bill.",
+  "subsidyProgramNote": "Gruha Jyothi (informational only): Eligible Karnataka domestic consumers may receive up to 200 free units/month based on historical average plus 10%. Exceeding entitlement creates a billing cliff. GridPilot never silently subtracts Gruha Jyothi credits without explicit consumer input.",
+  "verificationMeta": {
+    "regulator": "Karnataka Electricity Regulatory Commission (KERC)",
+    "utility": "HESCOM",
+    "orderSummary": "FY 2026-27 LT-1 Domestic baseline (effective 2026-04-01 to 2027-03-31); official PDF URL not hard-coded",
+    "utilityPortal": "https://hescom.karnataka.gov.in/",
+    "reviewedDate": "2026-12-23",
+    "physicalBillChecks": "Confirm variable FPPCA, true-up credit/debit, P&G surcharge, and Gruha Jyothi entitlement on latest bill"
+  },
+  "slabs": [
+    {
+      "lowerKwh": 0.0,
+      "upperKwh": null,
+      "ratePerKwh": 5.8
+    }
+  ],
+  "todWindows": []
+}

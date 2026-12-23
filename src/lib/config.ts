@@ -8,8 +8,8 @@ export const SUPPORTED_LOCALES = [
   { code: "mr", label: "मराठी (MR)" },
 ] as const;
 
-export const DEFAULT_TARIFF_PACK_ID = "sample-residential-v1";
-export const DEFAULT_TOD_PACK_ID = "sample-commercial-tod-v1";
+export const DEFAULT_TARIFF_PACK_ID = "sample-residential-placeholder-v1";
+export const DEFAULT_TOD_PACK_ID = "sample-commercial-tod-placeholder-v1";
 
 export const NAV_LINKS = [
   { href: "/", label: "Overview" },

@@ -89,7 +89,8 @@ export function getReportExportUrl(
 export async function analyzeMeterCsv(
   file: File,
   timestampConvention: "interval_end" | "interval_start",
-  packId: string
+  packId: string,
+  tariffId?: string
 ): Promise<{
   upload_id: string;
   interval_minutes: number;
@@ -105,6 +106,9 @@ export async function analyzeMeterCsv(
   form.append("file", file);
   form.append("timestamp_convention", timestampConvention);
   form.append("pack_id", packId);
+  if (tariffId) {
+    form.append("tariff_id", tariffId);
+  }
 
   const res = await fetch("/api/meter/analyze", {
     method: "POST",

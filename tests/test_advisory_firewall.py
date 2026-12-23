@@ -161,3 +161,20 @@ def test_llm_retry_succeeds_on_second_attempt_then_fallback_on_persistent_halluc
     assert fallback.firewall_fallback_used is True
     assert fallback.attempts_used == 3
     assert fallback.firewall_status.passed is True
+
+
+@pytest.mark.parametrize("lang", SUPPORTED_LOCALES)
+def test_kerc_hescom_pack_offline_advisory_passes_firewall(lang):
+    from pathlib import Path
+    from gridpilot_engine import calculate_progressive_bill, load_tariff_schedule
+    from gridpilot_engine.evidence_pack import build_evidence_pack
+
+    tariff_path = Path(__file__).resolve().parent.parent / "data" / "tariffs" / "kerc_hescom_lt1_domestic_fy2627.json"
+    sched = load_tariff_schedule(tariff_path)
+    bill = calculate_progressive_bill(sched, consumption_kwh=250.0, sanctioned_load_kw=2.0)
+    kerc_pack = build_evidence_pack("kerc-lt1-test", bill=bill)
+
+    brief = generate_advisory_brief(kerc_pack, language=lang, force_offline=True)
+    assert brief.provenance_mode == "OFFLINE_TEMPLATE"
+    assert brief.firewall_status.passed is True
+    assert brief.firewall_status.ungrounded_tokens == ()

@@ -18,7 +18,7 @@ import { ProvenanceBadge } from "./provenance-badge";
 import { useGridPilot } from "./providers";
 
 export function MeterAnomalyPanel() {
-  const { demo, activeTariffId } = useGridPilot();
+  const { demo, activeTariffId, activeTariffMeta } = useGridPilot();
   const [convention, setConvention] = useState<"interval_end" | "interval_start">("interval_end");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,7 +42,7 @@ export function MeterAnomalyPanel() {
     setBusy(true);
     setError(null);
     try {
-      const data = await analyzeMeterCsv(file, convention, activeTariffId);
+      const data = await analyzeMeterCsv(file, convention, activeTariffId, activeTariffId);
       setResult(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -94,6 +94,9 @@ export function MeterAnomalyPanel() {
           <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 px-2.5 py-1 font-medium text-emerald-800">
             <ShieldCheck className="h-3.5 w-3.5" />
             Dropped PII cols: {dropped.length ? dropped.join(", ") : "none detected"}
+          </span>
+          <span className="rounded-md bg-teal-50 px-2.5 py-1 tabular-nums font-medium text-teal-800">
+            Active PF threshold: {activeTariffMeta.pfThreshold.toFixed(2)} lag ({activeTariffMeta.id})
           </span>
           {totalKwh !== null && (
             <span className="rounded-md bg-zinc-100 px-2.5 py-1 tabular-nums font-medium text-zinc-800">

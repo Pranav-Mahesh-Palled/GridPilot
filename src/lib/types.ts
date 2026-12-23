@@ -19,6 +19,11 @@ export interface BillResult {
   energy_charge: number;
   fixed_charge: number;
   fuel_adjustment_charge: number;
+  fppca_charge?: number;
+  true_up_charge?: number;
+  power_factor_threshold?: number;
+  tariff_notes?: string | null;
+  subsidy_program_note?: string | null;
   subtotal_before_tax: number;
   tax_amount: number;
   total_bill: number;
@@ -176,13 +181,29 @@ export interface AdvisoryBrief {
 }
 
 export interface TariffSummary {
-  pack_id: string;
-  pack_version: string;
-  name?: string;
-  consumer_category?: string;
-  is_placeholder_sample?: boolean;
+  packId?: string;
+  pack_id?: string;
+  version?: string;
+  pack_version?: string;
+  region?: string;
+  utility?: string;
+  category?: string;
   isPlaceholderSample?: boolean;
-  has_tod_windows?: boolean;
+  is_placeholder_sample?: boolean;
+  effectiveFrom?: string;
+  effectiveTo?: string | null;
+  sourceUrl?: string;
+  fixedChargePerKw?: number;
+  taxRatePercent?: number;
+  powerFactorThreshold?: number;
+  powerFactorPenaltyPaisePerUnitPerStep?: number;
+  powerFactorPenaltyCapPaisePerUnit?: number | null;
+  optionalDemandFixedChargePerKw?: number | null;
+  fppcaPerKwh?: number;
+  trueUpPerKwh?: number;
+  tariffNotes?: string | null;
+  subsidyProgramNote?: string | null;
+  verificationMeta?: Record<string, string> | null;
 }
 
 export interface EngineHealth {

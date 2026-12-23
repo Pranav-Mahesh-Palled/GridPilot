@@ -1,0 +1,42 @@
+{
+  "packId": "kerc-hescom-lt3a-fy2627",
+  "version": "1.0.0",
+  "isPlaceholderSample": false,
+  "region": "Karnataka",
+  "utility": "HESCOM (Hubli Electricity Supply Company Limited)",
+  "category": "commercial_sme",
+  "currency": "INR",
+  "effectiveFrom": "2026-04-01",
+  "effectiveTo": "2027-03-31",
+  "sourceUrl": "https://kerc.karnataka.gov.in/",
+  "notes": "KERC/HESCOM LT-3(a) Commercial FY 2026-27 baseline schedule. Commercial electricity duty % is stored as 0.0% until confirmed against a physical HESCOM bill rather than guessing.",
+  "billingPeriodDays": 30,
+  "fixedChargePerKw": 215.0,
+  "fuelAdjustmentRatePerKwh": 0.0,
+  "taxRatePercent": 0.0,
+  "powerFactorThreshold": 0.85,
+  "powerFactorPenaltyPaisePerUnitPerStep": 2.0,
+  "powerFactorPenaltyStep": 0.01,
+  "powerFactorPenaltyCapPaisePerUnit": 30.0,
+  "optionalDemandFixedChargePerKw": 235.0,
+  "fppcaPerKwh": 0.0,
+  "trueUpPerKwh": 0.0,
+  "tariffNotes": "Baseline LT-3(a) Commercial: ₹215/kW/month fixed charge (optional demand-based tier: ₹235/kW/month for >5 kW to <150 kW). Power factor threshold 0.85 lag; penalty 2 paise/kWh per 0.01 drop below 0.85, capped at 30 paise/kWh. Verify commercial electricity duty %, exact energy rate (some calculators cite ₹7.10/kWh vs ₹6.80/kWh baseline), ToD applicability, variable FPPCA, and true-up adjustments on your physical HESCOM bill.",
+  "subsidyProgramNote": null,
+  "verificationMeta": {
+    "regulator": "Karnataka Electricity Regulatory Commission (KERC)",
+    "utility": "HESCOM",
+    "orderSummary": "FY 2026-27 LT-3(a) Commercial baseline (effective 2026-04-01 to 2027-03-31); official PDF URL not hard-coded",
+    "utilityPortal": "https://hescom.karnataka.gov.in/",
+    "reviewedDate": "2026-12-23",
+    "physicalBillChecks": "Confirm LT-3(a) electricity duty %, fixed charge (₹215 vs ₹235/kW demand tier), energy rate (₹6.80 vs ₹7.10/kWh), ToD applicability, variable FPPCA, and true-up adjustment"
+  },
+  "slabs": [
+    {
+      "lowerKwh": 0.0,
+      "upperKwh": null,
+      "ratePerKwh": 6.8
+    }
+  ],
+  "todWindows": []
+}

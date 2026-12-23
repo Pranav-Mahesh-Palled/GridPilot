@@ -4,8 +4,11 @@ export const SupportedLocaleSchema = z.enum(["en", "hi", "kn", "mr"]);
 
 export const BillComputeSchema = z.object({
   pack_id: z.string().min(1),
-  billed_kwh: z.number().nonnegative(),
-  sanctioned_load_kw: z.number().positive(),
+  consumption_kwh: z.number().nonnegative().optional(),
+  billed_kwh: z.number().nonnegative().optional(),
+  sanctioned_load_kw: z.number().nonnegative(),
+  fppca_per_kwh: z.number().nonnegative().optional(),
+  true_up_per_kwh: z.number().nonnegative().optional(),
 });
 
 export const AdvisoryBriefRequestSchema = z.object({
