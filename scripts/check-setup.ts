@@ -18,7 +18,11 @@ async function main() {
 
   console.log("\n1. Runtime & Environment");
   const major = Number(process.versions.node.split(".")[0]);
-  major >= 20 ? ok(`Node.js v${process.versions.node}`) : bad(`Node.js v${process.versions.node} < 20`, "Install Node.js 20+");
+  if (major >= 20) {
+    ok(`Node.js v${process.versions.node}`);
+  } else {
+    bad(`Node.js v${process.versions.node} < 20`, "Install Node.js 20+");
+  }
   ok(`ENGINE_API_URL = ${engineUrl}`);
 
   console.log("\n2. Fixtures & Policy Files");
@@ -30,7 +34,11 @@ async function main() {
   ];
   for (const rel of requiredPaths) {
     const abs = path.join(root, rel);
-    existsSync(abs) ? ok(rel) : bad(`Missing ${rel}`, "Copy fixture from data/ source");
+    if (existsSync(abs)) {
+      ok(rel);
+    } else {
+      bad(`Missing ${rel}`, "Copy fixture from data/ source");
+    }
   }
 
   console.log("\n3. PII Hygiene (data/ directory)");
@@ -38,9 +46,11 @@ async function main() {
   const suspicious = existsSync(dataDir)
     ? readdirSync(dataDir).filter((f) => /\.(csv|xlsx|xls)$/i.test(f))
     : [];
-  suspicious.length === 0
-    ? ok("No raw user CSV/Excel files staged in data/ root")
-    : warn(`Found file(s) in data/ root: ${suspicious.join(", ")} (verify no PII before committing)`);
+  if (suspicious.length === 0) {
+    ok("No raw user CSV/Excel files staged in data/ root");
+  } else {
+    warn(`Found file(s) in data/ root: ${suspicious.join(", ")} (verify no PII before committing)`);
+  }
 
   console.log("\n4. Python FastAPI Engine & SQLite WAL");
   try {
@@ -55,12 +65,16 @@ async function main() {
         tariff_count?: number;
       };
       ok(`Engine status: ${health.status ?? "ok"} (v${health.engine_version ?? "?"})`);
-      String(health.db_journal_mode ?? "").toLowerCase() === "wal"
-        ? ok(`SQLite journal mode: ${health.db_journal_mode}`)
-        : warn(`SQLite journal mode: ${health.db_journal_mode ?? "unknown"} (expected wal)`);
-      (health.tariff_count ?? 0) > 0
-        ? ok(`Tariff packs loaded: ${health.tariff_count}`)
-        : bad("No tariff packs loaded", "Run npm run db:seed");
+      if (String(health.db_journal_mode ?? "").toLowerCase() === "wal") {
+        ok(`SQLite journal mode: ${health.db_journal_mode}`);
+      } else {
+        warn(`SQLite journal mode: ${health.db_journal_mode ?? "unknown"} (expected wal)`);
+      }
+      if ((health.tariff_count ?? 0) > 0) {
+        ok(`Tariff packs loaded: ${health.tariff_count}`);
+      } else {
+        bad("No tariff packs loaded", "Run npm run db:seed");
+      }
     }
   } catch (err) {
     bad(

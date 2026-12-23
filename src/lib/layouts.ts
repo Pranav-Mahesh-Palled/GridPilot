@@ -18,7 +18,7 @@ export async function homeLayout(): Promise<Layout> {
         id: "notice-sample-tariff",
         data: {
           isPlaceholderSample: true,
-          policyStatus: "paused_subject_to_portal_slots",
+          policyStatus: "reopening_scheduled_per_mnre_om",
           policyEffectiveUntil: "2027-03-31",
         },
       },

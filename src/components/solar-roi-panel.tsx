@@ -47,7 +47,7 @@ export function SolarRoiPanel() {
     <div className="space-y-6">
       <WarningBanner
         isPlaceholderSample={true}
-        policyStatus={result?.policy_application_status ?? "paused_subject_to_portal_slots"}
+        policyStatus={result?.policy_application_status ?? "reopening_scheduled_per_mnre_om"}
         policyEffectiveUntil={result?.policy_effective_until ?? "2027-03-31"}
       />
 

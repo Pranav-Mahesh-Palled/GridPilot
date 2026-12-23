@@ -4,7 +4,7 @@ A local-first energy billing, smart-meter anomaly detection, Time-of-Day (ToD) l
 
 **Stack:** Next.js 15 App Router · TypeScript · Tailwind CSS v4 · Recharts · Zod · Vitest · FastAPI (Python 3.13) · SQLite WAL · Optional Gemini (`EN` / `HI` / `KN` / `MR`)
 
-> **Transparency Notice:** Sample tariff packs in `data/tariffs/` are flagged `isPlaceholderSample: true` and contain synthetic test rates — never real DISCOM billing rates. Subsidy pack `data/policies/solar_subsidy_sample.json` tracks scheme expiry (`2027-03-31`) and portal status (`paused_subject_to_portal_slots`).
+> **Transparency Notice:** Sample tariff packs in `data/tariffs/` are flagged `isPlaceholderSample: true` and contain synthetic test rates — never real DISCOM billing rates. Subsidy pack `data/policies/solar_subsidy_sample.json` tracks scheme expiry (`2027-03-31`) and MNRE Dec 21, 2026 OM portal status (`reopening_scheduled_per_mnre_om`).
 
 ## Features
 
