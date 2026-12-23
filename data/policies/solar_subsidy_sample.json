@@ -1,12 +1,12 @@
 {
   "policyId": "pm-surya-ghar-sample-2027",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "isPlaceholderSample": true,
   "schemeName": "PM Surya Ghar: Muft Bijli Yojana (Reference Sample Policy Pack)",
   "effectiveUntil": "2027-03-31",
-  "applicationStatus": "paused_subject_to_portal_slots",
+  "applicationStatus": "reopening_scheduled_per_mnre_om",
   "sourceUrl": "https://pmsuryaghar.gov.in/",
-  "policyRiskNote": "Subsidy disbursal and portal slots are subject to active government window availability and scheme expiry on 2027-03-31. Always evaluate unsubsidized payback alongside subsidized payback.",
+  "policyRiskNote": "MNRE OM dated 2026-12-21 (provisions effective 2026-12-22): Portal reopens for fresh regular-mode applications on 2027-01-04 at 16:00 IST after temporary pause upon hitting 1 crore target / ULA allocation. Vendor selection within 7 days (auto-archived weekly if missed); consumer-vendor agreement upload within 7 days. Non-loan installation & detail submission within 30 days of vendor selection (down from 45 days). Loan applications via JanSamarth within 7 days; bank decision within 15 days (pending decided by 2026-12-25); installation within 30 days of first disbursement. No new vendor registration/re-registration from 2026-12-22. Existing installation inverter serial/manufacturer/photo update deadline: 2027-01-15. Fresh portal loan applications discontinued from 2027-02-28. Scheme implementation deadline: 2027-03-31. Always evaluate unsubsidized payback alongside subsidized payback.",
   "residential": {
     "tier1MaxKw": 2.0,
     "tier1RatePerKw": 30000.0,

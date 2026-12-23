@@ -22,7 +22,7 @@ COMMERCIAL_TOD = ROOT / "data" / "tariffs" / "sample_commercial_tod_placeholder.
 def test_subsidy_policy_metadata_and_tiered_math():
     policy = load_subsidy_policy(POLICY_PATH)
     assert policy.effective_until == "2027-03-31"
-    assert policy.application_status == "paused_subject_to_portal_slots"
+    assert policy.application_status == "reopening_scheduled_per_mnre_om"
     assert policy.source_url == "https://pmsuryaghar.gov.in/"
 
     # Residential: 30000/kW <= 2 kW, 18000/kW 2..3 kW, cap 78000

@@ -33,7 +33,7 @@ def test_health_tariffs_and_subsidy_policy(tmp_path):
     r_pol = client.get("/api/v1/policies/subsidy")
     assert r_pol.status_code == 200
     assert r_pol.json()["effectiveUntil"] == "2027-03-31"
-    assert r_pol.json()["applicationStatus"] == "paused_subject_to_portal_slots"
+    assert r_pol.json()["applicationStatus"] == "reopening_scheduled_per_mnre_om"
 
 
 def test_bill_optimize_solar_and_evidence_pack_flow(tmp_path):
