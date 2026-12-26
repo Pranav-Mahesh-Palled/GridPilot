@@ -26,10 +26,25 @@ from .tod_optimizer import FlexibleLoad, TodOptimizationResult, optimize_tod_sch
 
 MAX_CSV_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-TARIFFS_DIR = REPO_ROOT / "data" / "tariffs"
-SUBSIDY_POLICY_PATH = REPO_ROOT / "data" / "policies" / "solar_subsidy_sample.json"
-DEMO_METER_CSV_PATH = REPO_ROOT / "data" / "fixtures" / "sample_meter_7d_15min.csv"
+def _resolve_data_dir() -> Path:
+    """Resolve the GridPilot data/ directory across editable and site-packages installs."""
+    override = os.getenv("GRIDPILOT_DATA_DIR", "").strip()
+    if override:
+        return Path(override).resolve()
+    local_candidate = Path(__file__).resolve().parents[3] / "data"
+    if local_candidate.exists():
+        return local_candidate
+    cwd_candidate = Path.cwd() / "data"
+    if cwd_candidate.exists():
+        return cwd_candidate
+    return local_candidate
+
+
+DATA_DIR = _resolve_data_dir()
+REPO_ROOT = DATA_DIR.parent
+TARIFFS_DIR = DATA_DIR / "tariffs"
+SUBSIDY_POLICY_PATH = DATA_DIR / "policies" / "solar_subsidy_sample.json"
+DEMO_METER_CSV_PATH = DATA_DIR / "fixtures" / "sample_meter_7d_15min.csv"
 
 
 class BillComputeRequest(BaseModel):
@@ -172,8 +187,13 @@ def _demo_loads() -> list[FlexibleLoad]:
 
 
 def create_app(db_path: str | Path | None = None) -> FastAPI:
+    data_dir = _resolve_data_dir()
+    tariffs_dir = data_dir / "tariffs"
+    subsidy_policy_path = data_dir / "policies" / "solar_subsidy_sample.json"
+    demo_meter_csv_path = data_dir / "fixtures" / "sample_meter_7d_15min.csv"
+
     resolved_db = Path(db_path) if db_path is not None else Path(
-        os.environ.get("GRIDPILOT_DB_PATH", str(REPO_ROOT / "data" / "gridpilot.db"))
+        os.environ.get("GRIDPILOT_DB_PATH", str(data_dir / "gridpilot.db"))
     )
 
     app = FastAPI(
@@ -191,7 +211,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     )
 
     store = GridPilotStore(resolved_db)
-    tariffs = _load_tariffs_map()
+    tariffs = _load_tariffs_map(tariffs_dir)
     for sched in tariffs.values():
         store.save_tariff_pack(
             sched.pack_id,
@@ -200,12 +220,13 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             is_placeholder_sample=sched.is_placeholder_sample,
         )
     subsidy_policy: SolarSubsidyPolicy | None = (
-        load_subsidy_policy(SUBSIDY_POLICY_PATH) if SUBSIDY_POLICY_PATH.exists() else None
+        load_subsidy_policy(subsidy_policy_path) if subsidy_policy_path.exists() else None
     )
 
     app.state.store = store
     app.state.tariffs = tariffs
     app.state.subsidy_policy = subsidy_policy
+    app.state.demo_meter_csv_path = demo_meter_csv_path
 
     def _get_store(req: Request) -> GridPilotStore:
         return req.app.state.store
@@ -510,10 +531,11 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         comm_sched = request.app.state.tariffs.get("sample-commercial-tod-placeholder-v1")
         if res_sched is None or comm_sched is None:
             raise HTTPException(status_code=500, detail="Placeholder sample tariff packs missing from data/tariffs/")
-        if not DEMO_METER_CSV_PATH.exists():
+        demo_csv: Path = request.app.state.demo_meter_csv_path
+        if not demo_csv.exists():
             raise HTTPException(status_code=500, detail="Demo CSV fixture missing from data/fixtures/")
 
-        ingested = parse_meter_csv_file(DEMO_METER_CSV_PATH, timestamp_convention="interval_end")
+        ingested = parse_meter_csv_file(demo_csv, timestamp_convention="interval_end")
         monthly_projected_kwh = round((ingested.total_kwh / 7.0) * 30.0, 2)
 
         bill = calculate_progressive_bill(res_sched, consumption_kwh=monthly_projected_kwh, sanctioned_load_kw=3.0)
@@ -555,7 +577,7 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             ingested.timestamp_convention,
             [r.to_storage_dict() for r in ingested.readings],
             dropped_pii_columns=list(ingested.dropped_pii_columns),
-            metadata={"filename": DEMO_METER_CSV_PATH.name, "demo": True},
+            metadata={"filename": demo_csv.name, "demo": True},
             is_placeholder_sample=True,
         )
         run_id = f"demo-run-{uuid4().hex[:8]}"

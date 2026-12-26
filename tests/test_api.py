@@ -52,6 +52,15 @@ def test_health_tariffs_and_subsidy_policy(tmp_path):
     assert r_demo.status_code == 200
     assert r_demo.json()["isPlaceholderSample"] is True
 
+
+def test_data_dir_env_override_loads_tariffs_and_policy(tmp_path, monkeypatch):
+    repo_data = Path(__file__).resolve().parent.parent / "data"
+    monkeypatch.setenv("GRIDPILOT_DATA_DIR", str(repo_data))
+    client = _make_client(tmp_path)
+    health = client.get("/api/v1/health").json()
+    assert health["tariff_count"] == 4
+    assert health["subsidy_policy_loaded"] is True
+
     r_pol = client.get("/api/v1/policies/subsidy")
     assert r_pol.status_code == 200
     assert r_pol.json()["effectiveUntil"] == "2027-03-31"
