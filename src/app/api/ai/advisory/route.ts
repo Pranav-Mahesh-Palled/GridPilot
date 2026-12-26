@@ -3,6 +3,7 @@ import { proxyEngineJson } from "@/lib/http";
 import { AdvisoryBriefRequestSchema } from "@/lib/schemas";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export async function POST(request: Request) {
   const raw = await request.json().catch(() => null);
@@ -13,6 +14,6 @@ export async function POST(request: Request) {
   return proxyEngineJson("/api/v1/advisory/brief", {
     method: "POST",
     body: JSON.stringify(parsed.data),
-    timeoutMs: 30000,
+    timeoutMs: 55000,
   });
 }

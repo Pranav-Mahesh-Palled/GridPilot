@@ -3,13 +3,14 @@ import { getEngineApiUrl, isGeminiConfigured } from "@/lib/config";
 import type { EngineHealth } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export async function GET() {
   const engineUrl = getEngineApiUrl();
   try {
     const res = await fetch(`${engineUrl}/api/v1/health`, {
       cache: "no-store",
-      signal: AbortSignal.timeout(4000),
+      signal: AbortSignal.timeout(55000),
     });
     if (!res.ok) {
       return NextResponse.json(

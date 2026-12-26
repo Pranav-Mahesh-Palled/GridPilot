@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getEngineApiUrl } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export async function POST(request: Request) {
   const url = `${getEngineApiUrl()}/api/v1/meter/analyze`;
@@ -16,7 +17,7 @@ export async function POST(request: Request) {
       method: "POST",
       body: outgoing,
       cache: "no-store",
-      signal: AbortSignal.timeout(30000),
+      signal: AbortSignal.timeout(55000),
     });
 
     const contentType = res.headers.get("content-type") ?? "application/json";

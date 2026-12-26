@@ -8,7 +8,7 @@ import { useGridPilot } from "./providers";
 
 export function Header() {
   const pathname = usePathname();
-  const { activeTariffId, openTariffSheet, demo, loadingDemo, runLoadDemo } = useGridPilot();
+  const { activeTariffId, openTariffSheet, demo, loadingDemo, runLoadDemo, engineState } = useGridPilot();
 
   const evidenceHref = demo?.pack_id
     ? `/evidence/${encodeURIComponent(demo.pack_id)}`
@@ -84,6 +84,11 @@ export function Header() {
           <span>{loadingDemo ? "Loading..." : "Load 7-Day Demo"}</span>
         </button>
       </div>
+      {engineState === "waking" && (
+        <div className="border-t border-teal-100 bg-teal-50/90 px-4 py-1.5 text-center text-xs font-medium text-teal-800">
+          Waking calculation engine — free tier can take ~30–60s…
+        </div>
+      )}
     </header>
   );
 }

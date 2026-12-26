@@ -20,7 +20,8 @@ export const NAV_LINKS = [
 ] as const;
 
 export function getEngineApiUrl(): string {
-  return (process.env.ENGINE_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
+  const raw = (process.env.ENGINE_API_URL ?? "http://127.0.0.1:8000").trim();
+  return raw.replace(/\/+$/, "");
 }
 
 export function isGeminiConfigured(): boolean {

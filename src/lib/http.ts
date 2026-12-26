@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
 import { getEngineApiUrl } from "./config";
 
+export const BFF_UPSTREAM_TIMEOUT_MS = 55000;
+
 export async function proxyEngineJson(
   path: string,
   init?: RequestInit & { timeoutMs?: number }
 ): Promise<NextResponse> {
-  const { timeoutMs = 15000, ...rest } = init ?? {};
+  const { timeoutMs = BFF_UPSTREAM_TIMEOUT_MS, ...rest } = init ?? {};
   const url = `${getEngineApiUrl()}${path}`;
   try {
     const res = await fetch(url, {

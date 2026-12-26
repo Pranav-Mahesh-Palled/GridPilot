@@ -3,6 +3,7 @@ import { proxyEngineJson } from "@/lib/http";
 import { BillComputeSchema } from "@/lib/schemas";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export async function POST(request: Request) {
   const raw = await request.json().catch(() => null);

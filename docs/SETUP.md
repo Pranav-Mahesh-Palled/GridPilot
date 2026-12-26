@@ -66,7 +66,18 @@ npx next dev -p 3001
 | `GEMINI_API_KEY` | *(blank)* | Optional. Enables `GEMINI_GROUNDED` multilingual briefs; falls back to `OFFLINE_TEMPLATE` when unset. |
 | `GEMINI_MODEL` | `gemini-2.5-flash` | Optional Gemini model override. |
 
-## 5. Useful Commands
+## 5. Cloud Demo Deployment (Vercel + Render)
+
+GridPilot v2 supports a **$0 split cloud deployment**:
+
+- **FastAPI Engine → Render Free** (via [render.yaml](../render.yaml), region `singapore`, Python `3.13.6`, `pydantic==2.14.4`).
+  - `GRIDPILOT_DB_PATH=/tmp/gridpilot.db` (ephemeral SQLite WAL storage — resets on Render Free sleep or redeploy; visitors can click **Load 7-Day Demo** to re-seed instantly).
+  - `GEMINI_API_KEY` is intentionally left blank (`sync: false`) so the public demo runs verified offline templates with zero quota risk.
+- **Next.js 15.5.31 Web + BFF → Vercel Hobby** (`.vercelignore` excludes `services/`, `tests/`, `data/`, `docs/`, and `.github/`).
+  - Set `ENGINE_API_URL` in Vercel Project Settings to your Render service URL (e.g. `https://gridpilot-engine.onrender.com`). Trailing slashes are trimmed automatically.
+  - All BFF routes export `maxDuration = 60` with `55s` upstream `fetch` timeouts so cold-starting Render requests finish gracefully.
+
+## 6. Useful Commands
 
 | Command | Purpose |
 |---|---|

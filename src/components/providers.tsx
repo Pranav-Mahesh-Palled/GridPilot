@@ -1,10 +1,12 @@
 "use client";
 
-import { createContext, useCallback, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { loadDemoSeed } from "@/lib/api";
 import { DEFAULT_TARIFF_PACK_ID } from "@/lib/config";
 import type { DemoLoadPayload } from "@/lib/types";
 import { Sheet } from "./sheet";
+
+export type EngineWakeState = "checking" | "online" | "waking" | "offline";
 
 export interface TariffOptionMeta {
   id: string;
@@ -58,6 +60,7 @@ interface AppContextValue {
   demo: DemoLoadPayload | null;
   activeTariffId: string;
   activeTariffMeta: TariffOptionMeta;
+  engineState: EngineWakeState;
   setActiveTariffId: (id: string) => void;
   loadingDemo: boolean;
   demoError: string | null;
@@ -73,6 +76,46 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const [loadingDemo, setLoadingDemo] = useState(false);
   const [demoError, setDemoError] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [engineState, setEngineState] = useState<EngineWakeState>("checking");
+
+  useEffect(() => {
+    let cancelled = false;
+    const maxAttempts = 3; // initial + up to 2 retries
+
+    async function probeEngine(attempt: number) {
+      try {
+        const res = await fetch("/api/health", { cache: "no-store" });
+        if (cancelled) return;
+        if (res.ok) {
+          setEngineState("online");
+          return;
+        }
+        if ((res.status === 502 || res.status === 504) && attempt < maxAttempts) {
+          setEngineState("waking");
+          window.setTimeout(() => {
+            if (!cancelled) void probeEngine(attempt + 1);
+          }, 4000);
+          return;
+        }
+        setEngineState("offline");
+      } catch {
+        if (cancelled) return;
+        if (attempt < maxAttempts) {
+          setEngineState("waking");
+          window.setTimeout(() => {
+            if (!cancelled) void probeEngine(attempt + 1);
+          }, 4000);
+          return;
+        }
+        setEngineState("offline");
+      }
+    }
+
+    void probeEngine(1);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const activeTariffMeta =
     TARIFF_OPTIONS.find((t) => t.id === activeTariffId) ?? TARIFF_OPTIONS[0];
@@ -99,6 +142,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         demo,
         activeTariffId,
         activeTariffMeta,
+        engineState,
         setActiveTariffId,
         loadingDemo,
         demoError,

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getEngineApiUrl } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export async function GET(
   request: Request,
@@ -17,7 +18,7 @@ export async function GET(
     const res = await fetch(url, {
       method: "GET",
       cache: "no-store",
-      signal: AbortSignal.timeout(20000),
+      signal: AbortSignal.timeout(55000),
     });
 
     if (!res.ok) {

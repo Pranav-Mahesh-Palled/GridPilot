@@ -1,0 +1,20 @@
+# Python engine, tests, fixtures, and docs are not read by Next.js on Vercel
+services/
+tests/
+data/
+docs/
+.github/
+
+# Local virtualenvs, SQLite DBs, and build artifacts
+.venv/
+*.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.local
+.env*.local
+*.log
