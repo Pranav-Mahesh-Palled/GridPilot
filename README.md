@@ -10,10 +10,31 @@ A local-first energy billing, smart-meter anomaly detection, Time-of-Day (ToD) l
 
 ## Live Demo
 
-- **Frontend (Vercel):** https://grid-pilot-j49xal9vy-nxt-wave-academy.vercel.app
+- **Frontend (Vercel):** https://grid-pilot-zeta.vercel.app
 - **Engine Health (Render Free):** https://gridpilot-engine.onrender.com/api/v1/health
 
-> Render Free spins down after ~15 minutes of inactivity (~30–60s cold-start wake-up) and resets `/tmp/gridpilot.db` on sleep or redeploy. Click **Load 7-Day Demo** in the header to re-seed cleanly.
+> Render Free spins down after ~15 minutes of inactivity (~25–60s cold-start wake-up) and resets `/tmp/gridpilot.db` on sleep or redeploy. Click **Load 7-Day Demo** in the header to re-seed cleanly.
+
+## Demo Video
+
+- **Google Drive (instant browser playback):** https://drive.google.com/file/d/1hUcRh-YCONQXYPVB5iNXyK6hP9OZE1Yk/view?usp=sharing
+- **Repository copy (44.21 MiB):** [docs/media/video/GridPilot-ScreenCast.mp4](docs/media/video/GridPilot-ScreenCast.mp4)
+
+## Screenshots
+
+| Overview Dashboard (Verified KERC/HESCOM Chip + Live KPIs) | IS 15959 Meter Profile & PII Stripping |
+| --- | --- |
+| ![Overview dashboard with verified KERC/HESCOM schedule chip and live demo KPIs](docs/media/screenshots/01-overview-dashboard.png) | ![IS 15959 smart-meter hourly load profile with PII column stripping](docs/media/screenshots/02-meter-hourly-profile.png) |
+
+| ToD Load Shift Optimizer | Dual Rooftop Solar + Battery ROI |
+| --- | --- |
+| ![Time-of-Day load shift optimizer comparing baseline and optimized 24h schedules](docs/media/screenshots/03-tod-load-optimizer.png) | ![Dual unsubsidized vs subsidized rooftop solar and battery ROI table](docs/media/screenshots/04-solar-battery-roi.png) |
+
+| Multilingual Advisory Brief — Kannada (Firewall PASS) | Multilingual Advisory Brief — English (Firewall PASS) |
+| --- | --- |
+| ![Kannada advisory brief passing Unicode numeric firewall with 17 numbers checked](docs/media/screenshots/05-advisory-kannada-firewall.png) | ![English advisory brief passing Unicode numeric firewall with 17 numbers checked](docs/media/screenshots/06-advisory-english-firewall.png) |
+
+![EvidencePack SHA-256 integrity view with HTML and Markdown export buttons](docs/media/screenshots/07-evidence-pack-sha256.png)
 
 ## Features
 
@@ -55,4 +76,4 @@ Full guides:
 ## Verification
 
 - **Python engine:** `cd services\engine; .\.venv\Scripts\pytest.exe -v` (**50** checks across billing, KERC/HESCOM schedules, ingestion, anomalies, PF thresholds, ToD, solar ROI, EvidencePack, numeric firewall, SQLite storage, data-dir fallback, and FastAPI contracts)
-- **Web app:** `npm run typecheck`, `npm run lint` (0 errors, 0 warnings), `npm test` (**5** Vitest tests), and `npm run build` (Next.js `15.5.31`)
+- **Web app:** `npm run typecheck`, `npm run lint` (0 errors, 0 warnings), `npm test` (**11** Vitest tests across **4** files), and `npm run build` (Next.js `15.5.31`)
