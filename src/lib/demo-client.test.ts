@@ -4,7 +4,14 @@ import {
   isNotFoundError,
   isTransientDemoError,
   isTransientStatus,
+  sanitizeErrorMessage,
 } from "./demo-client";
+
+const RENDER_502_HTML = `<!DOCTYPE html>
+<html lang="en">
+<head><style>@font-face{font-family:'Roobert';src:url(data:font/woff2;base64,d09GMgABAAAA...);}</style></head>
+<body><h1>502 Bad Gateway</h1></body>
+</html>`;
 
 describe("demo-client error helpers", () => {
   it("extracts HTTP status codes from API error messages", () => {
@@ -27,5 +34,17 @@ describe("demo-client error helpers", () => {
   it("identifies 404 stale pack errors for graceful recovery", () => {
     expect(isNotFoundError(new Error("API 404: EvidencePack not found"))).toBe(true);
     expect(isNotFoundError(new Error("API 500: server error"))).toBe(false);
+  });
+
+  it("sanitizes HTML 502 font blobs and caps long text cleanly", () => {
+    const clean = sanitizeErrorMessage(RENDER_502_HTML, 502);
+    expect(clean).not.toMatch(/<!DOCTYPE|<html|<style|base64,|data:font/i);
+    expect(clean).toContain("waking up or restarting on Render");
+
+    const jsonErr = sanitizeErrorMessage(JSON.stringify({ detail: "Tariff pack missing" }), 404);
+    expect(jsonErr).toBe("Tariff pack missing");
+
+    const longPlain = "x".repeat(400);
+    expect(sanitizeErrorMessage(longPlain, 500, 100).length).toBeLessThanOrEqual(100);
   });
 });

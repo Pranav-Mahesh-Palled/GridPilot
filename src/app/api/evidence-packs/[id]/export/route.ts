@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getEngineApiUrl } from "@/lib/config";
+import { formatUpstreamError } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -22,8 +23,11 @@ export async function GET(
     });
 
     if (!res.ok) {
+      const contentType = res.headers.get("content-type") ?? "text/plain";
       const errText = await res.text();
-      return NextResponse.json({ error: "export_failed", detail: errText }, { status: res.status });
+      return NextResponse.json(formatUpstreamError(res.status, contentType, errText), {
+        status: res.status,
+      });
     }
 
     const contentType =

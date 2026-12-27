@@ -96,26 +96,26 @@ export function Header() {
       </div>
       {(engineState === "waking" || loadingSlow) && (
         <div className="border-t border-teal-100 bg-teal-50/90 px-4 py-1.5 text-center text-xs font-medium text-teal-800">
-          Waking calculation engine — free tier can take ~30–60s…
+          Waking calculation engine (free tier takes ~25–60s)…
         </div>
       )}
       {demoError && (
         <div
           role="alert"
-          className="flex items-center justify-center gap-3 border-t border-red-200 bg-red-50 px-4 py-1.5 text-xs text-red-800"
+          className="flex flex-wrap items-center justify-center gap-3 overflow-hidden border-t border-red-200 bg-red-50 px-4 py-2 text-xs text-red-800 break-words"
         >
-          <span>Demo load failed: {demoError}</span>
+          <span className="max-w-3xl break-words">Demo load failed: {demoError}</span>
           <button
             type="button"
             onClick={() => void runLoadDemo()}
-            className="font-semibold underline underline-offset-2 hover:text-red-950"
+            className="shrink-0 font-semibold underline underline-offset-2 hover:text-red-950"
           >
             Retry
           </button>
           <button
             type="button"
             onClick={clearDemoError}
-            className="text-red-700 hover:text-red-950"
+            className="shrink-0 text-red-700 hover:text-red-950"
             aria-label="Dismiss error"
           >
             ×

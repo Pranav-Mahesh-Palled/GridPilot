@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getEngineApiUrl } from "@/lib/config";
+import { formatUpstreamError } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -22,17 +23,22 @@ export async function POST(request: Request) {
 
     const contentType = res.headers.get("content-type") ?? "application/json";
     const bodyText = await res.text();
+    if (!res.ok) {
+      return NextResponse.json(formatUpstreamError(res.status, contentType, bodyText), {
+        status: res.status,
+      });
+    }
     if (contentType.includes("application/json")) {
       try {
         return NextResponse.json(JSON.parse(bodyText), { status: res.status });
       } catch {
-        return new NextResponse(bodyText, { status: res.status, headers: { "Content-Type": contentType } });
+        return NextResponse.json(formatUpstreamError(502, contentType, bodyText), { status: 502 });
       }
     }
-    return new NextResponse(bodyText, { status: res.status, headers: { "Content-Type": contentType } });
+    return NextResponse.json(formatUpstreamError(502, contentType, bodyText), { status: 502 });
   } catch (err) {
     return NextResponse.json(
-      { error: "meter_proxy_failed", detail: err instanceof Error ? err.message : String(err) },
+      { error: "meter_proxy_failed", status: 502, detail: err instanceof Error ? err.message : String(err) },
       { status: 502 }
     );
   }

@@ -1,3 +1,4 @@
+import { sanitizeErrorMessage } from "./demo-client";
 import type {
   AdvisoryBrief,
   AnomalyResult,
@@ -24,7 +25,7 @@ async function jsonRequest<T>(path: string, init?: RequestInit): Promise<T> {
   });
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(`API ${res.status}: ${errText}`);
+    throw new Error(`API ${res.status}: ${sanitizeErrorMessage(errText, res.status)}`);
   }
   return (await res.json()) as T;
 }
@@ -116,7 +117,7 @@ export async function analyzeMeterCsv(
   });
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(`CSV upload failed (${res.status}): ${errText}`);
+    throw new Error(`CSV upload failed (${res.status}): ${sanitizeErrorMessage(errText, res.status)}`);
   }
   return res.json();
 }

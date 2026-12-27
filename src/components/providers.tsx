@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { loadDemoSeed } from "@/lib/api";
 import { DEFAULT_TARIFF_PACK_ID } from "@/lib/config";
-import { isTransientDemoError, isTransientStatus } from "@/lib/demo-client";
+import { isTransientDemoError, isTransientStatus, sanitizeErrorMessage } from "@/lib/demo-client";
 import type { DemoLoadPayload, EngineHealth } from "@/lib/types";
 import { Sheet } from "./sheet";
 
@@ -144,10 +144,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
     setLoadingSlow(false);
     setDemoError(null);
     const slowTimer = window.setTimeout(() => setLoadingSlow(true), 4000);
+    const retryDelaysMs = [4000, 8000, 12000]; // up to 3 retries on transient 502/503/504/network errors
 
     try {
-      const maxAttempts = 2;
-      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      for (let attempt = 0; attempt <= retryDelaysMs.length; attempt++) {
         try {
           const payload = await loadDemoSeed();
           setDemo(payload);
@@ -155,16 +155,18 @@ export function Providers({ children }: { children: React.ReactNode }) {
           setActiveTariffId(payload.tariff_pack_id || DEFAULT_TARIFF_PACK_ID);
           return payload;
         } catch (err) {
-          if (attempt < maxAttempts && isTransientDemoError(err)) {
+          if (attempt < retryDelaysMs.length && isTransientDemoError(err)) {
             setEngineState("waking");
-            await new Promise((resolve) => window.setTimeout(resolve, 3000));
+            setLoadingSlow(true);
+            await new Promise((resolve) => window.setTimeout(resolve, retryDelaysMs[attempt]));
             continue;
           }
-          const detail = err instanceof Error ? err.message : String(err);
+          const rawDetail = err instanceof Error ? err.message : String(err);
+          const cleanDetail = sanitizeErrorMessage(rawDetail);
           setDemoError(
             isTransientDemoError(err)
-              ? `Calculation engine is still waking up (${detail}). Please retry in a few seconds.`
-              : detail
+              ? "Calculation engine is waking up or restarting on Render. Please wait a few seconds and retry."
+              : cleanDetail
           );
           return null;
         }
