@@ -3,7 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { loadDemoSeed } from "@/lib/api";
 import { DEFAULT_TARIFF_PACK_ID } from "@/lib/config";
-import type { DemoLoadPayload } from "@/lib/types";
+import { isTransientDemoError, isTransientStatus } from "@/lib/demo-client";
+import type { DemoLoadPayload, EngineHealth } from "@/lib/types";
 import { Sheet } from "./sheet";
 
 export type EngineWakeState = "checking" | "online" | "waking" | "offline";
@@ -61,9 +62,13 @@ interface AppContextValue {
   activeTariffId: string;
   activeTariffMeta: TariffOptionMeta;
   engineState: EngineWakeState;
+  engineHealth: EngineHealth | null;
   setActiveTariffId: (id: string) => void;
   loadingDemo: boolean;
+  loadingSlow: boolean;
   demoError: string | null;
+  clearDemoError: () => void;
+  clearDemo: () => void;
   runLoadDemo: () => Promise<DemoLoadPayload | null>;
   openTariffSheet: () => void;
 }
@@ -74,9 +79,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const [demo, setDemo] = useState<DemoLoadPayload | null>(null);
   const [activeTariffId, setActiveTariffId] = useState<string>(DEFAULT_TARIFF_PACK_ID);
   const [loadingDemo, setLoadingDemo] = useState(false);
+  const [loadingSlow, setLoadingSlow] = useState(false);
   const [demoError, setDemoError] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [engineState, setEngineState] = useState<EngineWakeState>("checking");
+  const [engineHealth, setEngineHealth] = useState<EngineHealth | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -87,10 +94,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
         const res = await fetch("/api/health", { cache: "no-store" });
         if (cancelled) return;
         if (res.ok) {
-          setEngineState("online");
+          const data = (await res.json()) as EngineHealth;
+          if (!cancelled) {
+            setEngineHealth(data);
+            setEngineState("online");
+          }
           return;
         }
-        if ((res.status === 502 || res.status === 504) && attempt < maxAttempts) {
+        if (isTransientStatus(res.status) && attempt < maxAttempts) {
           setEngineState("waking");
           window.setTimeout(() => {
             if (!cancelled) void probeEngine(attempt + 1);
@@ -120,19 +131,49 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const activeTariffMeta =
     TARIFF_OPTIONS.find((t) => t.id === activeTariffId) ?? TARIFF_OPTIONS[0];
 
+  const clearDemo = useCallback(() => {
+    setDemo(null);
+  }, []);
+
+  const clearDemoError = useCallback(() => {
+    setDemoError(null);
+  }, []);
+
   const runLoadDemo = useCallback(async () => {
     setLoadingDemo(true);
+    setLoadingSlow(false);
     setDemoError(null);
+    const slowTimer = window.setTimeout(() => setLoadingSlow(true), 4000);
+
     try {
-      const payload = await loadDemoSeed();
-      setDemo(payload);
-      setActiveTariffId(payload.tariff_pack_id || DEFAULT_TARIFF_PACK_ID);
-      return payload;
-    } catch (err) {
-      setDemoError(err instanceof Error ? err.message : String(err));
+      const maxAttempts = 2;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        try {
+          const payload = await loadDemoSeed();
+          setDemo(payload);
+          setEngineState("online");
+          setActiveTariffId(payload.tariff_pack_id || DEFAULT_TARIFF_PACK_ID);
+          return payload;
+        } catch (err) {
+          if (attempt < maxAttempts && isTransientDemoError(err)) {
+            setEngineState("waking");
+            await new Promise((resolve) => window.setTimeout(resolve, 3000));
+            continue;
+          }
+          const detail = err instanceof Error ? err.message : String(err);
+          setDemoError(
+            isTransientDemoError(err)
+              ? `Calculation engine is still waking up (${detail}). Please retry in a few seconds.`
+              : detail
+          );
+          return null;
+        }
+      }
       return null;
     } finally {
+      window.clearTimeout(slowTimer);
       setLoadingDemo(false);
+      setLoadingSlow(false);
     }
   }, []);
 
@@ -143,9 +184,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
         activeTariffId,
         activeTariffMeta,
         engineState,
+        engineHealth,
         setActiveTariffId,
         loadingDemo,
+        loadingSlow,
         demoError,
+        clearDemoError,
+        clearDemo,
         runLoadDemo,
         openTariffSheet: () => setSheetOpen(true),
       }}

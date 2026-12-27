@@ -8,7 +8,17 @@ import { useGridPilot } from "./providers";
 
 export function Header() {
   const pathname = usePathname();
-  const { activeTariffId, openTariffSheet, demo, loadingDemo, runLoadDemo, engineState } = useGridPilot();
+  const {
+    activeTariffId,
+    openTariffSheet,
+    demo,
+    loadingDemo,
+    loadingSlow,
+    demoError,
+    clearDemoError,
+    runLoadDemo,
+    engineState,
+  } = useGridPilot();
 
   const evidenceHref = demo?.pack_id
     ? `/evidence/${encodeURIComponent(demo.pack_id)}`
@@ -84,9 +94,32 @@ export function Header() {
           <span>{loadingDemo ? "Loading..." : "Load 7-Day Demo"}</span>
         </button>
       </div>
-      {engineState === "waking" && (
+      {(engineState === "waking" || loadingSlow) && (
         <div className="border-t border-teal-100 bg-teal-50/90 px-4 py-1.5 text-center text-xs font-medium text-teal-800">
           Waking calculation engine — free tier can take ~30–60s…
+        </div>
+      )}
+      {demoError && (
+        <div
+          role="alert"
+          className="flex items-center justify-center gap-3 border-t border-red-200 bg-red-50 px-4 py-1.5 text-xs text-red-800"
+        >
+          <span>Demo load failed: {demoError}</span>
+          <button
+            type="button"
+            onClick={() => void runLoadDemo()}
+            className="font-semibold underline underline-offset-2 hover:text-red-950"
+          >
+            Retry
+          </button>
+          <button
+            type="button"
+            onClick={clearDemoError}
+            className="text-red-700 hover:text-red-950"
+            aria-label="Dismiss error"
+          >
+            ×
+          </button>
         </div>
       )}
     </header>

@@ -4,12 +4,13 @@ import { useState } from "react";
 import { Download, Loader2, ShieldCheck, Sparkles } from "lucide-react";
 import { generateAdvisoryBrief, getReportExportUrl } from "@/lib/api";
 import { SUPPORTED_LOCALES } from "@/lib/config";
+import { isNotFoundError } from "@/lib/demo-client";
 import type { AdvisoryBrief, SupportedLocale } from "@/lib/types";
 import { ProvenanceBadge } from "./provenance-badge";
 import { useGridPilot } from "./providers";
 
 export function AdvisoryPanel() {
-  const { demo, runLoadDemo } = useGridPilot();
+  const { demo, runLoadDemo, clearDemo } = useGridPilot();
   const [language, setLanguage] = useState<SupportedLocale>("en");
   const [forceOffline, setForceOffline] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -26,11 +27,28 @@ export function AdvisoryPanel() {
         packId = seeded?.pack_id;
       }
       if (!packId) throw new Error("Unable to load an EvidencePack. Ensure FastAPI engine is running.");
-      const data = await generateAdvisoryBrief({
-        pack_id: packId,
-        language,
-        force_offline: forceOffline,
-      });
+      let data: AdvisoryBrief;
+      try {
+        data = await generateAdvisoryBrief({
+          pack_id: packId,
+          language,
+          force_offline: forceOffline,
+        });
+      } catch (innerErr) {
+        if (isNotFoundError(innerErr)) {
+          // Recover cleanly if Render Free reset /tmp/gridpilot.db and invalidated the old pack_id
+          clearDemo();
+          const reseeded = await runLoadDemo();
+          if (!reseeded?.pack_id) throw innerErr;
+          data = await generateAdvisoryBrief({
+            pack_id: reseeded.pack_id,
+            language,
+            force_offline: forceOffline,
+          });
+        } else {
+          throw innerErr;
+        }
+      }
       setBrief(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));

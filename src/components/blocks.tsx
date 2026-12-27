@@ -11,7 +11,15 @@ import { useGridPilot } from "./providers";
 import { WarningBanner } from "./warning-banner";
 
 export function BlockRenderer({ blocks }: { blocks: Block[] }) {
-  const { demo, loadingDemo, demoError, runLoadDemo, activeTariffMeta } = useGridPilot();
+  const {
+    demo,
+    loadingDemo,
+    demoError,
+    runLoadDemo,
+    activeTariffMeta,
+    engineState,
+    engineHealth,
+  } = useGridPilot();
 
   return (
     <div className="space-y-6">
@@ -31,7 +39,10 @@ export function BlockRenderer({ blocks }: { blocks: Block[] }) {
               />
             );
 
-          case "hero_demo":
+          case "hero_demo": {
+            const isOnline = block.data.engineOnline || engineState === "online";
+            const isWaking = !isOnline && (engineState === "waking" || engineState === "checking");
+            const version = engineHealth?.engine_version ?? block.data.engineVersion;
             return (
               <section
                 key={block.id}
@@ -42,14 +53,18 @@ export function BlockRenderer({ blocks }: { blocks: Block[] }) {
                     <div className="flex flex-wrap items-center gap-2">
                       <span
                         className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                          block.data.engineOnline
+                          isOnline
                             ? "bg-emerald-50 text-emerald-700"
+                            : isWaking
+                            ? "bg-teal-50 text-teal-700"
                             : "bg-orange-50 text-orange-800"
                         }`}
                       >
                         <span className="h-2 w-2 rounded-full bg-current" />
-                        {block.data.engineOnline
-                          ? `Engine Online · v${block.data.engineVersion ?? "?"}`
+                        {isOnline
+                          ? `Engine Online · v${version ?? "?"}`
+                          : isWaking
+                          ? "Waking Engine…"
                           : "Engine Offline"}
                       </span>
                       <ProvenanceBadge tag="VERIFIED" source="GET /api/v1/health" />
@@ -90,6 +105,7 @@ export function BlockRenderer({ blocks }: { blocks: Block[] }) {
                 )}
               </section>
             );
+          }
 
           case "kpi_strip": {
             const liveItems = demo
